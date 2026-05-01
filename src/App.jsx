@@ -80,7 +80,6 @@ function App() {
   })
   
   const intervalRef = useRef(null)
-  const focusStartTimeRef = useRef(null)
 
   useEffect(() => {
     localStorage.setItem('pomodoro_tasks', JSON.stringify(tasks))
@@ -109,25 +108,9 @@ function App() {
           return prev - 1
         })
       }, 1000)
-      
-      if (timerMode === 'focus') {
-        focusStartTimeRef.current = Date.now()
-      }
     } else {
       if (intervalRef.current) {
         clearInterval(intervalRef.current)
-      }
-      
-      if (timerMode === 'focus' && focusStartTimeRef.current) {
-        const elapsedMs = Date.now() - focusStartTimeRef.current
-        const elapsedMinutes = Math.floor(elapsedMs / 60000)
-        if (elapsedMinutes > 0) {
-          setDailyStats(prev => ({
-            ...prev,
-            totalFocusMinutes: prev.totalFocusMinutes + elapsedMinutes
-          }))
-        }
-        focusStartTimeRef.current = null
       }
     }
     
@@ -195,7 +178,6 @@ function App() {
     setIsRunning(false)
     clearInterval(intervalRef.current)
     setTimeLeft(timerMode === 'focus' ? FOCUS_MINUTES * 60 : BREAK_MINUTES * 60)
-    focusStartTimeRef.current = null
   }
 
   const switchMode = (mode) => {
@@ -203,7 +185,6 @@ function App() {
     clearInterval(intervalRef.current)
     setTimerMode(mode)
     setTimeLeft(mode === 'focus' ? FOCUS_MINUTES * 60 : BREAK_MINUTES * 60)
-    focusStartTimeRef.current = null
   }
 
   const formatTime = (seconds) => {
